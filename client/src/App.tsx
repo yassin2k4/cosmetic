@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, Clock3, Menu, MessageCircle, Plus, Sparkles, X } from 'lucide-react'
@@ -73,6 +73,29 @@ function ImagePlaceholder({ title, className = '', src, alt }: { title: string; 
   return <div className={`image-placeholder ${className}`} aria-label={`Image space: ${title}`}><div className="placeholder-ring" /><Sparkles size={18} strokeWidth={1} /><span>{title}</span></div>
 }
 
+function ReactivePortrait() {
+  function react(event: ReactMouseEvent<HTMLDivElement>) {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2
+    const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2
+    event.currentTarget.style.setProperty('--face-x', `${x * 9}px`)
+    event.currentTarget.style.setProperty('--face-y', `${y * 7}px`)
+    event.currentTarget.style.setProperty('--face-rotate', `${x * 2}deg`)
+  }
+
+  function reset(event: ReactMouseEvent<HTMLDivElement>) {
+    event.currentTarget.style.setProperty('--face-x', '0px')
+    event.currentTarget.style.setProperty('--face-y', '0px')
+    event.currentTarget.style.setProperty('--face-rotate', '0deg')
+  }
+
+  return <div className="reactive-portrait" onMouseMove={react} onMouseLeave={reset}>
+    <div className="portrait-glow" />
+    <img src="/images/face-reactive.png" alt="Portrait representing the personal beauty experience" />
+    <span className="portrait-caption">Personal care, thoughtfully considered</span>
+  </div>
+}
+
 function Home({ settings, services, packages, testimonials, gallery }: ReturnType<typeof useContent>) {
   const featured = services.filter(item => item.active).slice(0, 3)
   const featuredPackage = packages.find(item => item.active)
@@ -103,7 +126,7 @@ function ServiceCard({ item, index }: { item: Service; index: number }) {
 }
 
 function About({ settings }: { settings: BusinessSettings }) {
-  return <main><PageIntro label="Our story" title={<>Beauty should feel<br /><em>like coming home.</em></>} description="A thoughtful approach to beauty, shaped by the belief that the best care begins with you." /><section className="section about-page"><div><span className="eyebrow">A little about us</span><h2>Welcome to<br /><em>the studio.</em></h2><p>{settings.about}</p><p>{settings.introduction}</p></div><ImagePlaceholder title="Approved portrait or studio image" src="/images/studio.jpg" alt="The beauty studio" className="about-page-image" /></section><section className="values-band"><span className="eyebrow">What matters to us</span><div className="values-grid"><article><span>01</span><h3>Personal care</h3><p>Every person is different. We take the time to understand what matters to you.</p></article><article><span>02</span><h3>Thoughtful quality</h3><p>Our focus is on care, attention to detail and a considered experience at every visit.</p></article><article><span>03</span><h3>Trust, always</h3><p>Clear communication and your comfort are part of every conversation.</p></article></div></section><Callout /></main>
+  return <main><PageIntro label="Our story" title={<>Beauty should feel<br /><em>like coming home.</em></>} description="A thoughtful approach to beauty, shaped by the belief that the best care begins with you." /><section className="section about-page"><div><span className="eyebrow">A little about us</span><h2>Welcome to<br /><em>the studio.</em></h2><p>{settings.about}</p><p>{settings.introduction}</p></div><ReactivePortrait /></section><section className="values-band"><span className="eyebrow">What matters to us</span><div className="values-grid"><article><span>01</span><h3>Personal care</h3><p>Every person is different. We take the time to understand what matters to you.</p></article><article><span>02</span><h3>Thoughtful quality</h3><p>Our focus is on care, attention to detail and a considered experience at every visit.</p></article><article><span>03</span><h3>Trust, always</h3><p>Clear communication and your comfort are part of every conversation.</p></article></div></section><Callout /></main>
 }
 
 function Services({ services }: { services: Service[] }) {
@@ -392,6 +415,11 @@ function CatalogForm({ title, initial, onSave, onCancel }: { title: string; init
 export default function App() {
   const content = useContent()
   const location = useLocation()
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoading(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [])
   useEffect(() => {
     const titles: Record<string, string> = {
       '/': 'Aesthetics & Cosmetics | Beauty, Aesthetics & Personalized Care',
@@ -411,7 +439,11 @@ export default function App() {
     const openGraph = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
     if (openGraph) openGraph.content = document.title
   }, [location.pathname])
-  return <><Header /><AnimatePresence mode="wait"><Routes>
+  return <><AnimatePresence>{loading && <motion.div className="page-loader" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.55 }}>
+    <div className="loader-mark">AESTHETICS</div>
+    <span>BEAUTY & PERSONALIZED CARE</span>
+    <div className="loader-line"><i /></div>
+  </motion.div>}</AnimatePresence><Header /><AnimatePresence mode="wait"><Routes>
     <Route path="/" element={<Home {...content} />} />
     <Route path="/about" element={<About settings={content.settings} />} />
     <Route path="/services" element={<Services services={content.services} />} />
