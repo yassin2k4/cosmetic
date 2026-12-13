@@ -36,11 +36,11 @@ const asyncRoute = (fn: (req: AuthRequest, res: Response) => Promise<unknown>) =
   Promise.resolve(fn(req as AuthRequest, res)).catch(next)
 }
 const settingsDefaults = {
-  businessName: 'Bourehla Aesthetics & Cosmetics',
+  businessName: 'Aesthetics & Cosmetics',
   tagline: 'Discover your beauty. Experience excellence.',
   introduction: 'Your destination for beauty, aesthetics and personalized care.',
   about: 'A beauty experience shaped around you. We believe thoughtful care begins with listening, attention to detail and a personal touch.',
-  phone: '', whatsapp: '', address: '', instagram: 'https://www.instagram.com/bourehla_aesthetics.cosmetics/',
+  phone: '', whatsapp: '', address: '', instagram: '',
   email: '', workingHours: '', workingDays: [],
   appointmentPolicy: 'Appointment requests are reviewed by our team. Your appointment is not confirmed until we contact you.',
 }
@@ -300,4 +300,4 @@ app.use((err: Error & { status?: number; code?: number }, _req: Request, res: Re
 })
 
 await mongoose.connect(process.env.MONGODB_URI)
-app.listen(port, '0.0.0.0', () => console.log(`Bourehla API listening on ${port}`))
+app.listen(port, '0.0.0.0', () => console.log(`Aesthetics API listening on ${port}`))

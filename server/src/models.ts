@@ -70,14 +70,14 @@ export const Testimonial = mongoose.model('Testimonial', new Schema({
 }, timestamps).index({ active: 1, order: 1 }))
 
 export const BusinessSettings = mongoose.model('BusinessSettings', new Schema({
-  businessName: { type: String, default: 'Bourehla Aesthetics & Cosmetics', maxlength: 120 },
+  businessName: { type: String, default: 'Aesthetics & Cosmetics', maxlength: 120 },
   tagline: { type: String, default: 'Discover your beauty. Experience excellence.', maxlength: 200 },
   introduction: { type: String, default: 'Your destination for beauty, aesthetics and personalized care.', maxlength: 500 },
   about: { type: String, default: 'A beauty experience shaped around you. We believe thoughtful care begins with listening, attention to detail and a personal touch.', maxlength: 3000 },
   phone: { type: String, default: '', maxlength: 30 },
   whatsapp: { type: String, default: '', maxlength: 30 },
   address: { type: String, default: '', maxlength: 300 },
-  instagram: { type: String, default: 'https://www.instagram.com/bourehla_aesthetics.cosmetics/', maxlength: 300 },
+  instagram: { type: String, default: '', maxlength: 300 },
   email: { type: String, default: '', maxlength: 254 },
   workingHours: { type: String, default: '', maxlength: 1000 },
   workingDays: { type: [String], default: [] },
